@@ -1,0 +1,13 @@
+{
+  "architecture": "Conv1D-GAP-5Class",
+  "dataSource": "synthetic toy feature patterns; not field-valid",
+  "epochs": 10,
+  "finalAccuracy": 0.8100000023841858,
+  "classes": [
+    "tap_knock",
+    "whisper_voice",
+    "footsteps_noise",
+    "rubble_settling",
+    "background"
+  ]
+}

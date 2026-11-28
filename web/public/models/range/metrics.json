@@ -1,0 +1,7 @@
+{
+  "architecture": "Dense-32-16-1",
+  "dataSource": "synthetic attenuation samples; not field-calibrated",
+  "epochs": 15,
+  "finalMae_m": 0.14221645891666412,
+  "physicsPrior": "A(d) = a0 * exp(-alpha * d) / d^2"
+}

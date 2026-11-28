@@ -1,0 +1,7 @@
+{
+  "architecture": "Dense-64-64-Mask",
+  "dataSource": "synthetic toy feature patterns; not field-valid",
+  "epochs": 10,
+  "finalLoss": 0.0004209475591778755,
+  "target": "Ideal Ratio Mask [0, 1]"
+}

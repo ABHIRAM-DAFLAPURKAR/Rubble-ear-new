@@ -1,4 +1,4 @@
-# RubbleEar — offline acoustic-vibrational survivor detection 
+# RubbleEar — offline acoustic-vibrational survivor detection (SIH)
 
 Progressive Web App that listens (mic) and feels (accelerometer) through a phone pressed to rubble, suppresses generator/excavator noise, flags rhythmic human taps/knocks/shouts, and estimates range; readings from ≥2 positions are intersected into a proximity heatmap. 100 % free/open-source, runs offline in the browser.
 
@@ -22,6 +22,21 @@ npm run dev
 ```
 In a second terminal, run Python tests with `Set-Location ml; py -3.12 -m pytest -q`,
 and web checks with `Set-Location web; npm run test; npm run typecheck; npm run build`.
+
+### Dataset and model provenance
+`data/esc50_metadata.csv` is the real ESC-50 label table (2,000 rows). We downloaded
+280 relevant WAVs to the Git-ignored `data/raw/ESC-50/audio/`; `data/manifest.csv`
+indexes those files and `data/features.csv` contains 280 real-audio feature rows.
+ESC-50 provides knock/click and environmental negatives, not real shouts or
+rubble-through-debris recordings.
+
+The web bundle in `web/public/models/` is synthetic demonstration weights, not
+open-source pretrained weights and not trained on ESC-50. The metadata beside those
+weights labels them synthetic; the app rejects that bundle and uses its heuristic
+fallback. The Python training entry point is `python -m rubble_ear.train`; without a
+real manifest it trains on synthetic examples. With a real manifest it trains the
+classifier locally and writes `models/classifier.keras` plus held-out metrics JSON.
+No measured real-dataset performance is claimed yet.
 
 ## Repo map
 | Path | Purpose |

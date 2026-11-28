@@ -84,6 +84,49 @@ export function periodicityScore(env: Float64Array, loS = 0.15, hiS = 1.5): numb
   return best;
 }
 
+/** Eq.6 Spectral Centroid: SC = sum(f(k)*|X(k)|) / sum(|X(k)|) */
+export function spectralCentroid(p: Float64Array): number {
+  let num = 0, den = 0;
+  for (let k = 0; k < p.length; k++) {
+    const f = (k * A.sr) / A.nFft;
+    const mag = Math.sqrt(Math.max(0, p[k]));
+    num += f * mag;
+    den += mag;
+  }
+  return den > 1e-12 ? num / den : 0;
+}
+
+/** Sound Pulse Event Counter: detects discrete onset spikes above adaptive threshold ("how many sounds") */
+export function countSoundEvents(env: Float64Array, thresholdMultiplier = 2.0): { count: number; intervals: number[]; isSosCandidate: boolean } {
+  if (env.length < 5) return { count: 0, intervals: [], isSosCandidate: false };
+  const mean = env.reduce((a, b) => a + b, 0) / env.length;
+  let variance = 0;
+  for (let i = 0; i < env.length; i++) variance += (env[i] - mean) ** 2;
+  const std = Math.sqrt(variance / env.length);
+  const thresh = Math.max(mean + thresholdMultiplier * std, 0.05);
+
+  const peakIndices: number[] = [];
+  const minDistanceFrames = 6; // ~60 ms refractory period between knocks
+
+  for (let t = 1; t < env.length - 1; t++) {
+    if (env[t] > thresh && env[t] > env[t - 1] && env[t] >= env[t + 1]) {
+      if (peakIndices.length === 0 || (t - peakIndices[peakIndices.length - 1]) >= minDistanceFrames) {
+        peakIndices.push(t);
+      }
+    }
+  }
+
+  const intervals: number[] = [];
+  for (let i = 1; i < peakIndices.length; i++) {
+    intervals.push((peakIndices[i] - peakIndices[i - 1]) * (A.hop / A.sr));
+  }
+
+  // Check if count matches distress bursts (e.g. 3 taps for SOS)
+  const isSosCandidate = peakIndices.length === 3 || (peakIndices.length >= 3 && peakIndices.length <= 6);
+
+  return { count: peakIndices.length, intervals, isSosCandidate };
+}
+
 /** Linear-interpolation resampler for browsers that ignore AudioContext({sampleRate}). */
 export function resampleLinear(x: Float32Array, from: number, to: number): Float32Array {
   if (from === to) return x;

@@ -2,6 +2,8 @@
 
 Legend: 🤖 = agent-executable now · 👤 = needs human (device, large download, recording)
 
+
+
 ## M0 — Scaffold ✅
 - [x] Python DSP reference + synthetic generator + 14 pytest · TS DSP port + parity golden + heuristic pipeline + localize + 8 vitest · Next.js PWA prototype builds · CI · agents/skills.
 DoD: `make test && make typecheck && make build` green.

@@ -2,10 +2,10 @@
 from __future__ import annotations
 
 import csv
+from collections.abc import Iterable, Mapping
 from dataclasses import asdict, dataclass
 from math import gcd
 from pathlib import Path
-from typing import Iterable, Mapping
 
 import numpy as np
 import soundfile as sf
@@ -26,6 +26,8 @@ _LABEL_ALIASES = {
     "click": "tap_knock",
     "mouse_click": "tap_knock",
     "keyboard": "tap_knock",
+    "keyboard_typing": "tap_knock",
+    "footsteps": "background",
     "shout": "shout",
     "yell": "shout",
     "scream": "shout",
@@ -90,8 +92,8 @@ def assign_splits(
     rng = np.random.default_rng(seed)
     rng.shuffle(unique_ids)
     n = len(unique_ids)
-    n_test = int(round(n * test_fraction))
-    n_validation = int(round(n * validation_fraction))
+    n_test = round(n * test_fraction)
+    n_validation = round(n * validation_fraction)
     if n >= 3:
         n_test = max(1, n_test)
         n_validation = max(1, n_validation)
@@ -181,7 +183,7 @@ def _official_fold_split(fold: str, source: str) -> str:
 def records_from_esc50(
     metadata_csv: str | Path,
     audio_root: str | Path,
-    licence: str = "CC BY-NC; verify per-clip terms",
+    licence: str = "CC BY-NC 3.0 (dataset; verify source clip terms)",
 ) -> list[dict[str, str]]:
     """Read labelled ESC-50 rows while keeping the dataset's official folds."""
     root = Path(audio_root)
@@ -199,7 +201,7 @@ def records_from_esc50(
                 "source": "ESC-50",
                 "licence": row.get("licence") or row.get("license") or licence,
                 "split": _official_fold_split(row["fold"], "ESC-50"),
-                "recording_id": Path(filename).stem,
+                "recording_id": row.get("src_file") or Path(filename).stem,
             })
     return records
 

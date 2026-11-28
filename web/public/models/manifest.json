@@ -1,0 +1,17 @@
+{
+  "version": "2.0.0",
+  "generatedAt": "2026-11-21T19:20:03.504Z",
+  "models": {
+    "denoiser": "/models/denoiser/model.json",
+    "classifier": "/models/classifier/model.json",
+    "range": "/models/range/model.json"
+  },
+  "classes": [
+    "tap_knock",
+    "whisper_voice",
+    "footsteps_noise",
+    "rubble_settling",
+    "background"
+  ],
+  "status": "demo_synthetic_not_for_field_use"
+}
